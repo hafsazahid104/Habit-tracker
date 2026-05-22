@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4ff;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #888;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    /* Add habit bar */
+    .add-bar {
+      display: flex;
+      gap: 8px;
+      max-width: 600px;
+      margin: 0 auto 20px auto;
+    }
+
+    .add-bar input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .add-bar input:focus {
+      border-color: #5b6ef5;
+    }
+
+    .add-bar button {
+      padding: 10px 20px;
+      background-color: #5b6ef5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .add-bar button:hover {
+      background-color: #4a5de0;
+    }
+
+    /* Week navigation */
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .week-nav button {
+      padding: 6px 16px;
+      border: 1px solid #ccc;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .week-nav button:hover {
+      background: #eee;
+    }
+
+    .week-nav button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .week-nav .today-btn {
+      background-color: #5b6ef5;
+      color: white;
+      border-color: #5b6ef5;
+    }
+
+    .week-nav .today-btn:hover {
+      background-color: #4a5de0;
+    }
+
+    #weekLabel {
+      font-size: 14px;
+      color: #555;
+      min-width: 140px;
+      text-align: center;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #ddd;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 480px;
+    }
+
+    thead th {
+      background-color: #f7f8ff;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 13px;
+      color: #555;
+      border-bottom: 1px solid #ddd;
+    }
+
+    thead th.habit-col {
+      text-align: left;
+      padding-left: 16px;
+      width: 180px;
+    }
+
+    thead th.streak-col {
+      width: 60px;
+    }
+
+    /* Today column highlight */
+    thead th.today-col,
+    td.today-col {
+      background-color: #eef0ff;
+    }
+
+    thead th.today-col {
+      color: #5b6ef5;
+      font-weight: bold;
+    }
+
+    .day-name {
+      display: block;
+      font-size: 11px;
+      color: #999;
+    }
+
+    .day-num {
+      display: block;
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    thead th.today-col .day-num {
+      color: #5b6ef5;
+    }
+
+    /* Habit rows */
+    tbody tr {
+      border-bottom: 1px solid #eee;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #fafafa;
+    }
+
+    td {
+      padding: 10px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    td.habit-col {
+      text-align: left;
+      padding-left: 16px;
+    }
+
+    /* Habit name + delete */
+    .habit-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .habit-name {
+      font-size: 14px;
+      color: #333;
+      flex: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .habit-name:hover {
+      background-color: #f0f0f0;
+    }
+
+    .habit-name-input {
+      font-size: 14px;
+      color: #333;
+      border: 1px solid #5b6ef5;
+      border-radius: 4px;
+      padding: 2px 6px;
+      outline: none;
+      width: 130px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .delete-btn:hover {
+      color: #e05555;
+      background-color: #fff0f0;
+    }
+
+    /* Checkbox buttons */
+    .check-btn {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      background: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: transparent;
+    }
+
+    .check-btn:hover {
+      border-color: #5b6ef5;
+      background-color: #eef0ff;
+    }
+
+    .check-btn.checked {
+      background-color: #e8fdf0;
+      border-color: #34c76a;
+      color: #34c76a;
+    }
+
+    .check-btn.future {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Streak badge */
+    .streak {
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .streak.active {
+      color: #f59e0b;
+      font-weight: bold;
+    }
+
+    /* Empty state */
+    .empty-row td {
+      padding: 50px 20px;
+      text-align: center;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .empty-icon {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* Future week notice */
+    .future-notice {
+      text-align: center;
+      padding: 8px;
+      font-size: 12px;
+      color: #aaa;
+      border-top: 1px solid #eee;
+      background-color: #fafafa;
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      .add-bar { flex-direction: column; }
+      thead th.habit-col { width: 110px; }
+      .habit-name { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📋 Habit Tracker</h1>
+  <p class="subtitle">Track your daily habits and build streaks</p>
+
+  <!-- Add habit -->
+  <div class="add-bar">
+    <input type="text" id="habitInput" placeholder="Add a habit (e.g. Read 30 min, Exercise...)" maxlength="60" />
+    <button id="addBtn">+ Add</button>
+  </div>
+
+  <!-- Week navigation -->
+  <div class="week-nav">
+    <button id="prevWeek">← Prev</button>
+    <span id="weekLabel">—</span>
+    <button id="nextWeek">Next →</button>
+    <button id="todayBtn" class="today-btn" style="display:none">Today</button>
+  </div>
+
+  <!-- Grid -->
+  <div class="table-wrap">
+    <table>
+      <thead id="gridHead"></thead>
+      <tbody id="gridBody"></tbody>
+    </table>
+    <div class="future-notice" id="futureNotice" style="display:none">
+      Future week — no checkmarks yet!
+    </div>
+  </div>
+
+<script>
+  // Week starts on Monday
+  var WEEK_START = 1;
+  var DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  // Data
+  var habits = [];
+  var checks = {};
+  var weekOffset = 0;
+
+  // Save and load from localStorage
+  function save() {
+    localStorage.setItem('habits', JSON.stringify(habits));
+    localStorage.setItem('checks', JSON.stringify(checks));
+  }
+
+  function load() {
+    var h = localStorage.getItem('habits');
+    var c = localStorage.getItem('checks');
+    habits = h ? JSON.parse(h) : [];
+    checks = c ? JSON.parse(c) : {};
+  }
+
+  // Get today's date as YYYY-MM-DD string
+  function getToday() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  // Format any Date object to YYYY-MM-DD
+  function formatDate(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  // Get the 7 days of the current week (with offset)
+  function getWeekDays(offset) {
+    var now = new Date();
+    var dayOfWeek = now.getDay();
+    var diff = (dayOfWeek - WEEK_START + 7) % 7;
+    var monday = new Date(now);
+    monday.setDate(now.getDate() - diff + offset * 7);
+    monday.setHours(0, 0, 0, 0);
+
+    var days = [];
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      days.push(d);
+    }
+    return days;
+  }
+
+  // Check if a date is in the future
+  function isFuture(dateObj) {
+    return formatDate(dateObj) > getToday();
+  }
+
+  // Calculate streak for a habit
+  function calcStreak(habitId) {
+    var today = getToday();
+    var todayKey = today + ':' + habitId;
+    var cur = new Date();
+    cur.setHours(0, 0, 0, 0);
+
+    // If today not checked, start from yesterday
+    if (!checks[todayKey]) {
+      cur.setDate(cur.getDate() - 1);
+    }
+
+    var streak = 0;
+    while (true) {
+      var key = formatDate(cur) + ':' + habitId;
+      if (checks[key]) {
+        streak++;
+        cur.setDate(cur.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  // Render the whole page
+  function render() {
+    var days = getWeekDays(weekOffset);
+    var todayStr = getToday();
+
+    // Check if whole week is in the future
+    var isFutureWeek = formatDate(days[0]) > todayStr;
+
+    // Update week label
+    var d1 = days[0].getDate() + ' ' + days[0].toLocaleString('en', {month: 'short'});
+    var d2 = days[6].getDate() + ' ' + days[6].toLocaleString('en', {month: 'short'});
+    document.getElementById('weekLabel').textContent = d1 + ' – ' + d2;
+
+    // Show/hide buttons
+    document.getElementById('nextWeek').disabled = weekOffset >= 0;
+    document.getElementById('todayBtn').style.display = weekOffset !== 0 ? 'inline-block' : 'none';
+    document.getElementById('futureNotice').style.display = isFutureWeek ? 'block' : 'none';
+
+    // Build header row
+    var head = document.getElementById('gridHead');
+    head.innerHTML = '';
+    var headerRow = document.createElement('tr');
+
+    var thHabit = document.createElement('th');
+    thHabit.className = 'habit-col';
+    thHabit.textContent = 'Habit';
+    headerRow.appendChild(thHabit);
+
+    for (var i = 0; i < days.length; i++) {
+      var d = days[i];
+      var th = document.createElement('th');
+      var isToday = formatDate(d) === todayStr;
+      if (isToday) th.className = 'today-col';
+      th.innerHTML = '<span class="day-name">' + DAY_NAMES[d.getDay()] + '</span>' +
+                     '<span class="day-num">' + d.getDate() + '</span>';
+      headerRow.appendChild(th);
+    }
+
+    var thStreak = document.createElement('th');
+    thStreak.className = 'streak-col';
+    thStreak.textContent = '🔥';
+    headerRow.appendChild(thStreak);
+
+    head.appendChild(headerRow);
+
+    // Build body rows
+    var body = document.getElementById('gridBody');
+    body.innerHTML = '';
+
+    if (habits.length === 0) {
+      var emptyRow = document.createElement('tr');
+      emptyRow.className = 'empty-row';
+      var emptyTd = document.createElement('td');
+      emptyTd.colSpan = 9;
+      emptyTd.innerHTML = '<span class="empty-icon">📋</span>No habits yet. Add one above!';
+      emptyRow.appendChild(emptyTd);
+      body.appendChild(emptyRow);
+      return;
+    }
+
+    for (var h = 0; h < habits.length; h++) {
+      var habit = habits[h];
+      var row = document.createElement('tr');
+
+      // Habit name cell
+      var tdHabit = document.createElement('td');
+      tdHabit.className = 'habit-col';
+      tdHabit.innerHTML =
+        '<div class="habit-cell">' +
+          '<span class="habit-name" data-id="' + habit.id + '" title="Click to rename">' + escHtml(habit.name) + '</span>' +
+          '<button class="delete-btn" data-id="' + habit.id + '" title="Delete">✕</button>' +
+        '</div>';
+      row.appendChild(tdHabit);
+
+      // Day cells
+      for (var j = 0; j < days.length; j++) {
+        var day = days[j];
+        var ds = formatDate(day);
+        var key = ds + ':' + habit.id;
+        var checked = !!checks[key];
+        var future = isFuture(day);
+        var isToday = ds === todayStr;
+
+        var td = document.createElement('td');
+        if (isToday) td.className = 'today-col';
+
+        var btn = document.createElement('button');
+        btn.className = 'check-btn' + (checked ? ' checked' : '') + (future ? ' future' : '');
+        btn.dataset.id = habit.id;
+        btn.dataset.date = ds;
+        btn.textContent = checked ? '✓' : '';
+        btn.title = future ? 'Future date' : (checked ? 'Uncheck' : 'Mark done');
+
+        td.appendChild(btn);
+        row.appendChild(td);
+      }
+
+      // Streak cell
+      var streak = calcStreak(habit.id);
+      var tdStreak = document.createElement('td');
+      tdStreak.innerHTML = '<span class="streak ' + (streak > 0 ? 'active' : '') + '">' +
+                           (streak > 0 ? '🔥' : '') + streak + '</span>';
+      row.appendChild(tdStreak);
+
+      body.appendChild(row);
+    }
+  }
+
+  // Escape HTML to avoid XSS
+  function escHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  // Add habit
+  function addHabit() {
+    var input = document.getElementById('habitInput');
+    var name = input.value.trim();
+    if (!name) return;
+    var id = Date.now().toString();
+    habits.push({ id: id, name: name });
+    input.value = '';
+    save();
+    render();
+  }
+
+  document.getElementById('addBtn').addEventListener('click', addHabit);
+  document.getElementById('habitInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addHabit();
+  });
+
+  // Click events on the table body (check, delete, rename)
+  document.getElementById('gridBody').addEventListener('click', function(e) {
+
+    // Check/uncheck
+    var checkBtn = e.target.closest('.check-btn');
+    if (checkBtn && !checkBtn.classList.contains('future')) {
+      var key = checkBtn.dataset.date + ':' + checkBtn.dataset.id;
+      if (checks[key]) {
+        delete checks[key];
+      } else {
+        checks[key] = true;
+      }
+      save();
+      render();
+      return;
+    }
+
+    // Delete
+    var delBtn = e.target.closest('.delete-btn');
+    if (delBtn) {
+      if (confirm('Delete this habit?')) {
+        var id = delBtn.dataset.id;
+        habits = habits.filter(function(h) { return h.id !== id; });
+        for (var k in checks) {
+          if (k.endsWith(':' + id)) delete checks[k];
+        }
+        save();
+        render();
+      }
+      return;
+    }
+
+    // Rename
+    var nameSpan = e.target.closest('.habit-name');
+    if (nameSpan) {
+      var habitId = nameSpan.dataset.id;
+      var habit = habits.find(function(h) { return h.id === habitId; });
+      if (!habit) return;
+
+      var inp = document.createElement('input');
+      inp.className = 'habit-name-input';
+      inp.value = habit.name;
+      inp.maxLength = 60;
+      nameSpan.replaceWith(inp);
+      inp.focus();
+      inp.select();
+
+      function commit() {
+        var val = inp.value.trim();
+        if (val) habit.name = val;
+        save();
+        render();
+      }
+
+      inp.addEventListener('blur', commit);
+      inp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') inp.blur();
+        if (e.key === 'Escape') render();
+      });
+    }
+  });
+
+  // Week navigation
+  document.getElementById('prevWeek').addEventListener('click', function() {
+    weekOffset--;
+    render();
+  });
+
+  document.getElementById('nextWeek').addEventListener('click', function() {
+    if (weekOffset < 0) {
+      weekOffset++;
+      render();
+    }
+  });
+
+  document.getElementById('todayBtn').addEventListener('click', function() {
+    weekOffset = 0;
+    render();
+  });
+
+  // Start
+  load();
+  render();
+</script>
+</body>
+</html>
